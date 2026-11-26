@@ -102,7 +102,7 @@
     "Edamame",
     "Churros"
   ],
-  "policy_config_sha256": "3da92dc999ecf11a574bc44b4a10b292d19a125a96e28c8d78307fdb5136a5df",
+  "policy_config_sha256": "7c8b896a028db4cbbb1f268d8f1300fa5c51d0f284decf78ddbf2a9ebde385c5",
   "ultralytics_version": "8.3.233",
   "default_policy": "P1",
   "loader_modules": [
