@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "HealthPal AI Service",
-    "description": "Frozen 92-output detector and P0/P1/P2 policies for a ten-food catalogue. Suggestions require user confirmation.",
+    "description": "Versioned food detector and P0/P1/P2 policies. The optional protected95-preview catalogue is uncalibrated and intended for integration testing. Suggestions require user confirmation.",
     "version": "1.0.0"
   },
   "paths": {
@@ -263,7 +263,7 @@
         "properties": {
           "class_id": {
             "type": "integer",
-            "maximum": 91.0,
+            "maximum": 94.0,
             "minimum": 0.0,
             "title": "Class Id"
           },
@@ -334,6 +334,20 @@
           "catalogue_version": {
             "type": "string",
             "title": "Catalogue Version"
+          },
+          "release_profile": {
+            "type": "string",
+            "title": "Release Profile",
+            "default": "main10"
+          },
+          "policy_validation_status": {
+            "type": "string",
+            "enum": [
+              "measured_main10",
+              "uncalibrated_preview"
+            ],
+            "title": "Policy Validation Status",
+            "default": "measured_main10"
           },
           "image": {
             "$ref": "#/components/schemas/ImageInfo"
@@ -552,6 +566,20 @@
           "catalogue_version": {
             "type": "string",
             "title": "Catalogue Version"
+          },
+          "release_profile": {
+            "type": "string",
+            "title": "Release Profile",
+            "default": "main10"
+          },
+          "policy_validation_status": {
+            "type": "string",
+            "enum": [
+              "measured_main10",
+              "uncalibrated_preview"
+            ],
+            "title": "Policy Validation Status",
+            "default": "measured_main10"
           },
           "image": {
             "$ref": "#/components/schemas/ImageInfo"

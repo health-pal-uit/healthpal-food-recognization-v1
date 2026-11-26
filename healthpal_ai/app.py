@@ -40,7 +40,7 @@ def create_app(service_factory=RecognitionService):
         yield
 
     app = FastAPI(title="HealthPal AI Service", version="1.0.0", lifespan=lifespan,
-                  description="Frozen 92-output detector and P0/P1/P2 policies for a ten-food catalogue. Suggestions require user confirmation.")
+                  description="Versioned food detector and P0/P1/P2 policies. The optional protected95-preview catalogue is uncalibrated and intended for integration testing. Suggestions require user confirmation.")
 
     @app.middleware("http")
     async def trace(request: Request, call_next):
@@ -87,7 +87,9 @@ def create_app(service_factory=RecognitionService):
         if not service.ready:
             raise ServiceError("model_not_ready", "Model is not ready.", 503, True)
         return {"status": "ready", "model_version": service.manifest["model_version"], "model_sha256": service.manifest["sha256"],
-                "policy_version": service.config["policy_version"]}
+                "policy_version": service.config["policy_version"], "catalogue_version": service.config["catalogue_version"],
+                "release_profile": service.release_profile, "native_output_count": service.manifest["native_output_count"],
+                "policy_validation_status": service.config.get("validation_status", "measured_main10")}
 
     errors = {400: {"model": ErrorResponse}, 413: {"model": ErrorResponse}, 415: {"model": ErrorResponse},
               422: {"model": ErrorResponse}, 500: {"model": ErrorResponse}, 503: {"model": ErrorResponse}}

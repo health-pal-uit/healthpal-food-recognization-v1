@@ -10,6 +10,7 @@ from PIL import Image, ImageOps, UnidentifiedImageError
 import numpy as np
 from .policy import Policy, decide
 from .schemas import Candidate, ImageInfo, PolicyOutcome, RecognitionResult, ComparisonResult
+from .releases import load_checkpoint_modules, load_release
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -52,6 +53,7 @@ class YoloDetector:
             raise RuntimeError("Configured CUDA device is unavailable")
         torch.backends.cuda.matmul.allow_tf32 = False
         torch.backends.cudnn.allow_tf32 = False
+        load_checkpoint_modules(manifest)
         self.model = YOLO(str(path))
         if [self.model.names[i] for i in range(len(self.model.names))] != manifest["names"]:
             raise RuntimeError("Checkpoint class catalogue differs from manifest")
@@ -71,10 +73,7 @@ class YoloDetector:
 
 class RecognitionService:
     def __init__(self, detector_factory=YoloDetector):
-        self.manifest = json.loads((ROOT / "models/model-manifest.json").read_text(encoding="utf-8"))
-        self.config = json.loads((ROOT / "config/policy-v1.json").read_text(encoding="utf-8"))
-        if sha256(ROOT / "config/policy-v1.json") != self.manifest["policy_config_sha256"]:
-            raise RuntimeError("Frozen policy configuration checksum mismatch")
+        self.release_profile, self.manifest, self.config = load_release()
         self.detector_factory = detector_factory
         self.detector = None
         self.lock = threading.Lock()
@@ -113,6 +112,8 @@ class RecognitionService:
     def candidate(self, record):
         if record is None:
             return None
+        if not 0 <= record["class_id"] < len(self.manifest["names"]):
+            raise RuntimeError("Detector returned a class outside the selected manifest")
         return Candidate(class_id=record["class_id"], label=self.manifest["names"][record["class_id"]],
                          confidence=record["confidence"], bbox_xyxy=record["xyxy"])
 
@@ -135,6 +136,8 @@ class RecognitionService:
         outcomes = [outcome(p) for p in Policy] if compare else [outcome(policy)]
         common = dict(request_id=request_id, model_version=self.manifest["model_version"], model_sha256=self.manifest["sha256"],
                       policy_version=self.config["policy_version"], catalogue_version=self.config["catalogue_version"],
+                      release_profile=self.release_profile,
+                      policy_validation_status=self.config.get("validation_status", "measured_main10"),
                       image=ImageInfo(width=image.width, height=image.height), candidate=candidate,
                       brightened_inference_passes=int(need_bright), processing_ms=(time.perf_counter() - start) * 1000)
 

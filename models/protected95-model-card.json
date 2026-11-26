@@ -1,0 +1,38 @@
+{
+  "model_version": "healthpal-protected-95-preview-v1",
+  "sha256": "be417138f0c1a39a3e4bbd73e9a154f613392dda168e412553cda417b5365b59",
+  "purpose": "Owner-selected13-target integration preview,95 native outputs.",
+  "all_original92_tensors_verified_exact": true,
+  "deployed92_reference_sha256": "c282c0654c589feb5fec8c6247e99a0ef92f0eefeabf08c5ce825ff7cfd08579",
+  "new_outputs": {
+    "92": "Macarons",
+    "93": "Edamame",
+    "94": "Churros"
+  },
+  "policy_validation_status": "uncalibrated_preview",
+  "training_frozen": true,
+  "no_automatic_nutrition_logging": true,
+  "development_evidence": {
+    "legacy_new_photos": 28,
+    "legacy_new3_mAP50_95": 0.5678342700521412,
+    "additional_Macarons_photos": 18,
+    "additional_Macarons_AP50_95": 0.3227622818611495,
+    "combined_new_photos": 46,
+    "combined_new3_mAP50_95": 0.5209917981529308,
+    "old_validation_photos": 581,
+    "old_mAP50_95": 0.8032144953753955,
+    "main10_mAP50_95": 0.9252079330713452,
+    "absence_check_photos": 55,
+    "candidate_floor": 0.05,
+    "false_new_any": 11,
+    "false_new_top": 4
+  },
+  "limits": [
+    "The earlier fresh90 comparison failed Macarons per-class non-regression. Development selection is not final confirmation.",
+    "The extra three predictions can change top candidates even though original92 weights are unchanged.",
+    "Main10 threshold0.36970099806785583 is reused for integration only, not13-target calibration.",
+    "Serving the custom head adds computation; old latency/load-test results do not establish95-model performance.",
+    "Original main10 final results/configuration remain evidence for their original92 model only.",
+    "Frontend food lookup/nutrition mapping and user confirmation still need application testing."
+  ]
+}

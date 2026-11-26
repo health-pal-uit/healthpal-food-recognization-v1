@@ -12,7 +12,7 @@ class Status(str, Enum):
 
 class Candidate(BaseModel):
     model_config = ConfigDict(allow_inf_nan=False)
-    class_id: int = Field(ge=0, le=91)
+    class_id: int = Field(ge=0, le=94)
     label: str
     confidence: float = Field(ge=0, le=1)
     bbox_xyxy: tuple[float, float, float, float]
@@ -38,6 +38,8 @@ class CommonResult(BaseModel):
     model_sha256: str
     policy_version: str
     catalogue_version: str
+    release_profile: str = "main10"
+    policy_validation_status: Literal["measured_main10", "uncalibrated_preview"] = "measured_main10"
     image: ImageInfo
     candidate: Candidate | None
     # Passing a rule does not establish correctness or permission to save.

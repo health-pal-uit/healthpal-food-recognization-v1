@@ -1,7 +1,9 @@
 """Copy a downloaded checkpoint into this service after verifying its identity."""
 from pathlib import Path
-import argparse,hashlib,json,shutil
+import argparse,hashlib,json,shutil,sys
 ROOT=Path(__file__).resolve().parents[1]
+sys.path.insert(0,str(ROOT))
+from healthpal_ai.releases import RELEASES, load_release
 
 def digest(path):
     h=hashlib.sha256()
@@ -10,8 +12,9 @@ def digest(path):
     return h.hexdigest()
 
 if __name__=='__main__':
-    parser=argparse.ArgumentParser();parser.add_argument('--source',required=True,type=Path);args=parser.parse_args()
-    manifest=json.loads((ROOT/'models/model-manifest.json').read_text(encoding='utf-8'))
+    parser=argparse.ArgumentParser();parser.add_argument('--source',required=True,type=Path)
+    parser.add_argument('--release',choices=list(RELEASES));args=parser.parse_args()
+    _,manifest,_=load_release(args.release)
     if not args.source.is_file() or digest(args.source)!=manifest['sha256']:
         raise SystemExit('The source file is not the frozen selected checkpoint.')
     target=ROOT/manifest['local_file'];target.parent.mkdir(exist_ok=True)
