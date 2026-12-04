@@ -1,0 +1,17 @@
+{
+  "format": "healthpal-dual-checkpoint-v1",
+  "members": {
+    "main10": {
+      "model_version": "healthpal-selected-92-v1",
+      "sha256": "c282c0654c589feb5fec8c6247e99a0ef92f0eefeabf08c5ce825ff7cfd08579",
+      "bytes": 45028536
+    },
+    "main15-preview": {
+      "model_version": "healthpal-corn-repaired-95-preview-v1",
+      "sha256": "44c2c7fcc8450cece72110bd0246e7e732a706419bb6ee599a8a3008d06d1421",
+      "bytes": 72428412
+    }
+  },
+  "sha256": "265d419c4d2acf356ce211d876ac77affc11938bc3d5754d57f2c22d0cb1f5fe",
+  "bytes": 117458392
+}

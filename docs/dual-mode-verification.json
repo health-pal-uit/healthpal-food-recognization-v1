@@ -1,0 +1,70 @@
+{
+  "bundle_sha256": "265d419c4d2acf356ce211d876ac77affc11938bc3d5754d57f2c22d0cb1f5fe",
+  "bundle_bytes": 117458392,
+  "device": "cpu",
+  "purpose": "Exact source-to-bundle API parity on development and native validation photos.",
+  "photos": {
+    "FV001": "079d380c7617fa8592d2f8c2c29171076153ca21911b56abe252aeeeac3d1d15",
+    "FV019": "75b8ec6afa3c3c226e54a344b60ffc50ce0376abb930c797fd34db5fac1ff73c",
+    "FV043": "49a41624d3bfe9bbfab2107f86d2c0974cac5baf9f8381158aad060f622cf34a",
+    "FV050": "82d1625b94d7c37bfd779f8624019d9f5a4f8798053bc499300d08ff9b94ffde",
+    "FV081": "91f63dab49a8c0505b63f71aef20595759044115ceb262665d9246ddf36a57ea",
+    "uec_11113": "85f0a7088af1b252c65ce9d7c5452a7f6fb5be4f412990a75300035374756d21",
+    "uec_11238": "97564d1bbb3beedf4dbf59fe62a22aa01cca3a54df4565b0df9af95c6d9ed8b0",
+    "uec_10576": "693178f0088fead6d3bdc5e816baaf733e2651831c165f5181d6ddb091eb6977",
+    "uec_10660": "92725d192974e1b29d4eedc5db029bf80c26a2a628aaf1b5da6daf93820dfedf",
+    "CB-E001": "81561ed04d7f49568cda788c09849a6b4d5e00e8b156152d81839e3b8db919d5",
+    "CB-E002": "29abd4216287178adc8ff4e804cc2dcbb766b6de8a5726d81db6a129eae128ff",
+    "NC031": "5e0bf6690c8092c33a783681f4aff72f2c9afa36f30820dd7853de108741eeb7",
+    "NC032": "eb40bf7a35e80efd444eaa0f5c9dd30e7691d2ebf884622dba4e6b5cf99cf804",
+    "NC062": "b6a0a8890aeeb71e6fa9318ab589c97c53fe772a08daecb8c46326da67dbd4d7",
+    "NC063": "7cea14ba9114b950cd2b5c39295bbef66d3046e7c0d01363785ffa80a40dbe64"
+  },
+  "profiles": {
+    "main10": {
+      "readiness": {
+        "status": "ready",
+        "model_version": "healthpal-selected-92-v1",
+        "model_sha256": "c282c0654c589feb5fec8c6247e99a0ef92f0eefeabf08c5ce825ff7cfd08579",
+        "policy_version": "healthpal-main10-20261110-v1",
+        "catalogue_version": "main10-v1",
+        "release_profile": "main10",
+        "native_output_count": 92,
+        "policy_validation_status": "measured_main10"
+      },
+      "matched_responses": 15,
+      "matched_policy_decisions": 45,
+      "observed_P1_suggestions": [
+        "Banh_mi",
+        "Bun_bo_Hue",
+        "Hu_tieu",
+        "Pho"
+      ]
+    },
+    "main15-preview": {
+      "readiness": {
+        "status": "ready",
+        "model_version": "healthpal-corn-repaired-95-preview-v1",
+        "model_sha256": "44c2c7fcc8450cece72110bd0246e7e732a706419bb6ee599a8a3008d06d1421",
+        "policy_version": "healthpal-main15-preview-20261203-v1",
+        "catalogue_version": "main15-preview-v1",
+        "release_profile": "main15-preview",
+        "native_output_count": 95,
+        "policy_validation_status": "uncalibrated_preview"
+      },
+      "matched_responses": 15,
+      "matched_policy_decisions": 45,
+      "observed_P1_suggestions": [
+        "Banh_mi",
+        "Bun_bo_Hue",
+        "Churros",
+        "Corn_on_the_cob",
+        "Edamame",
+        "Fried_rice",
+        "Hu_tieu",
+        "Pho",
+        "Ramen"
+      ]
+    }
+  }
+}
