@@ -10,6 +10,7 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 from starlette.concurrency import run_in_threadpool
 from starlette.exceptions import HTTPException as StarletteHTTPException
+from .admin_profiles import admin_profile_router
 from .policy import Policy
 from .schemas import ComparisonResult, ErrorResponse, RecognitionResult
 from .service import RecognitionService, ServiceError
@@ -29,7 +30,7 @@ def error_response(request, code, message, status_code, retryable=False):
     return JSONResponse(status_code=status_code, content=result.model_dump(mode="json"))
 
 
-def create_app(service_factory=RecognitionService):
+def create_app(service_factory=RecognitionService, *, release_factory=RecognitionService):
     @asynccontextmanager
     async def lifespan(app):
         app.state.recognizer = service_factory()
@@ -41,6 +42,7 @@ def create_app(service_factory=RecognitionService):
 
     app = FastAPI(title="HealthPal AI Service", version="1.0.0", lifespan=lifespan,
                   description="Versioned food detector and P0/P1/P2 policies. The optional protected95-preview catalogue is uncalibrated and intended for integration testing. Suggestions require user confirmation.")
+    app.include_router(admin_profile_router(release_factory, logger))
 
     @app.middleware("http")
     async def trace(request: Request, call_next):
@@ -66,6 +68,8 @@ def create_app(service_factory=RecognitionService):
 
     @app.exception_handler(RequestValidationError)
     async def invalid_request(request, error):
+        if request.url.path == "/internal/v1/recognition-profile":
+            return error_response(request, "invalid_release_profile", "Choose main10 or main15-preview.", 422)
         return error_response(request, "invalid_request", "Attach an image file and choose policy P0, P1 or P2.", 422)
 
     @app.exception_handler(StarletteHTTPException)

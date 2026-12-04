@@ -1,5 +1,3 @@
-from pathlib import Path
-import hashlib
 import io
 import json
 import os
@@ -10,23 +8,14 @@ from PIL import Image, ImageOps, UnidentifiedImageError
 import numpy as np
 from .policy import Policy, decide
 from .schemas import Candidate, ImageInfo, PolicyOutcome, RecognitionResult, ComparisonResult
-from .releases import load_checkpoint_modules, load_release
-
-ROOT = Path(__file__).resolve().parents[1]
+from .releases import ROOT, load_checkpoint_modules, load_release
+from .model_bundle import checkpoint_path
 
 
 class ServiceError(Exception):
     def __init__(self, code, message, status_code=400, retryable=False):
         super().__init__(message)
         self.code, self.status_code, self.retryable = code, status_code, retryable
-
-
-def sha256(path):
-    h = hashlib.sha256()
-    with Path(path).open("rb") as stream:
-        for chunk in iter(lambda: stream.read(1048576), b""):
-            h.update(chunk)
-    return h.hexdigest()
 
 
 def brighten(image, factor):
@@ -43,9 +32,6 @@ class YoloDetector:
         from ultralytics import YOLO
         if ultralytics.__version__ != manifest["ultralytics_version"]:
             raise RuntimeError("Ultralytics version differs from the frozen runtime")
-        path = Path(os.environ.get("HEALTHPAL_MODEL_PATH", ROOT / manifest["local_file"]))
-        if not path.is_file() or sha256(path) != manifest["sha256"]:
-            raise RuntimeError("Selected checkpoint missing or checksum mismatch")
         self.device = os.environ.get("HEALTHPAL_DEVICE", "cpu")
         if self.device == "cpu":
             torch.set_num_threads(4)
@@ -53,14 +39,15 @@ class YoloDetector:
             raise RuntimeError("Configured CUDA device is unavailable")
         torch.backends.cuda.matmul.allow_tf32 = False
         torch.backends.cudnn.allow_tf32 = False
-        load_checkpoint_modules(manifest)
-        self.model = YOLO(str(path))
-        if [self.model.names[i] for i in range(len(self.model.names))] != manifest["names"]:
-            raise RuntimeError("Checkpoint class catalogue differs from manifest")
         self.args = {**config["prediction"], "device": self.device, "verbose": False}
-        warmup = Image.fromarray(np.random.default_rng(20261108).integers(0, 256, (640, 640, 3), dtype=np.uint8), "RGB")
-        for _ in range(3):
-            self.model.predict(warmup, **self.args)
+        with checkpoint_path(manifest) as path:
+            load_checkpoint_modules(manifest)
+            self.model = YOLO(str(path))
+            if [self.model.names[i] for i in range(len(self.model.names))] != manifest["names"]:
+                raise RuntimeError("Checkpoint class catalogue differs from manifest")
+            warmup = Image.fromarray(np.random.default_rng(20261108).integers(0, 256, (640, 640, 3), dtype=np.uint8), "RGB")
+            for _ in range(3):
+                self.model.predict(warmup, **self.args)
 
     def predict(self, image):
         result = self.model.predict(image, **self.args)[0]
@@ -72,8 +59,8 @@ class YoloDetector:
 
 
 class RecognitionService:
-    def __init__(self, detector_factory=YoloDetector):
-        self.release_profile, self.manifest, self.config = load_release()
+    def __init__(self, detector_factory=YoloDetector, *, release_profile=None):
+        self.release_profile, self.manifest, self.config = load_release(release_profile)
         self.detector_factory = detector_factory
         self.detector = None
         self.lock = threading.Lock()

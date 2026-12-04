@@ -1,9 +1,12 @@
 """Release compatibility checks; detector fixtures are not accuracy evidence."""
 import os
+from pathlib import Path
+from tempfile import TemporaryDirectory
 from types import SimpleNamespace
 import unittest
 from unittest.mock import patch
 from fastapi.testclient import TestClient
+from healthpal_ai.model_bundle import checkpoint_path
 from healthpal_ai.releases import load_release, load_checkpoint_modules, verify_loader_artifacts
 from tests.test_service import candidate, fixture, image_bytes
 
@@ -26,6 +29,48 @@ class ReleaseTests(unittest.TestCase):
         self.assertEqual(config["target_class_ids"], list(range(80, 90)) + [92, 93, 94])
         self.assertEqual(config["validation_status"], "uncalibrated_preview")
         self.assertFalse(config["expanded_catalogue_P1_P2_validated"])
+
+    def test_main15_preview_uses_repaired_corn_and_all_five_additions(self):
+        profile, manifest, config = load_release("main15-preview")
+        verify_loader_artifacts(manifest)
+        self.assertEqual(profile, "main15-preview")
+        self.assertEqual(manifest["native_output_count"], 95)
+        self.assertEqual(config["target_class_ids"], list(range(80, 95)))
+        self.assertEqual(config["target_labels"][-5:], [
+            "Fried_rice", "Ramen", "Corn_on_the_cob", "Edamame", "Churros",
+        ])
+        self.assertEqual(config["validation_status"], "uncalibrated_preview")
+        self.assertFalse(config["expanded_catalogue_P1_P2_validated"])
+
+    def test_main15_compare_accepts_each_added_id_and_marks_it_preview(self):
+        with patch.dict(os.environ, {"HEALTHPAL_RELEASE": "main15-preview"}):
+            for cid, label in enumerate(["Fried_rice", "Ramen", "Corn_on_the_cob", "Edamame", "Churros"], 90):
+                with self.subTest(class_id=cid):
+                    _, _, app = fixture([candidate(cid), candidate(cid)])
+                    with TestClient(app) as client:
+                        response = client.post("/v1/compare", files={"file": ("food.png", image_bytes(), "image/png")})
+                    self.assertEqual(response.status_code, 200)
+                    body = response.json()
+                    self.assertEqual(body["release_profile"], "main15-preview")
+                    self.assertEqual(body["policy_validation_status"], "uncalibrated_preview")
+                    self.assertEqual(body["catalogue_version"], "main15-preview-v1")
+                    self.assertEqual(len(body["results"]), 3)
+                    for outcome in body["results"]:
+                        self.assertEqual(outcome["suggestion"]["class_id"], cid)
+                        self.assertEqual(outcome["suggestion"]["label"], label)
+
+    def test_bundle_rejects_wrong_artifact_and_unsupported_release(self):
+        with TemporaryDirectory() as temp:
+            invalid = Path(temp) / "checkpoint.pt"
+            invalid.write_bytes(b"not the released bundle")
+            _, main10, _ = load_release("main10")
+            with self.assertRaisesRegex(RuntimeError, "bundle missing or checksum mismatch"):
+                with checkpoint_path(main10, invalid):
+                    self.fail("An invalid artifact must not be opened")
+            _, old_preview, _ = load_release("protected95-preview")
+            with self.assertRaisesRegex(RuntimeError, "release is unavailable"):
+                with checkpoint_path(old_preview, invalid):
+                    self.fail("The older preview must not select a different checkpoint")
 
     def test_unknown_profile_and_changed_loader_fail_closed(self):
         with self.assertRaisesRegex(RuntimeError, "Unknown HEALTHPAL_RELEASE"):

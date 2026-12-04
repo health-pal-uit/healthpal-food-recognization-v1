@@ -23,6 +23,53 @@ Open a terminal in this folder and run:
 python run.py
 ```
 
+## One checkpoint file for both catalogues
+
+Use `models/healthpal-main10-main15-v1.pt` with the bundled-model option. The
+file contains the exact source checkpoint for each mode. The service verifies
+the bundle and the selected checkpoint, then loads one mode at startup.
+
+```powershell
+python run.py --bundle models/healthpal-main10-main15-v1.pt --release main10
+python run.py --bundle models/healthpal-main10-main15-v1.pt --release main15-preview
+```
+
+Run one command at a time on port 8001. The first command selects the measured
+ten-food release. The second command selects the repaired
+95-output detector and enables fried rice, ramen, corn on the cob, edamame and
+churros alongside the thesis ten. The existing preview named
+`protected95-preview` is available separately.
+
+Both modes use the existing recognition and comparison routes. Check
+`release_profile` and `policy_validation_status` at `/health/ready`. The
+15-food mode is an **uncalibrated preview**. It uses the main10 threshold for
+integration testing and requires separate validation for a release decision.
+The bundle is a PyTorch archive designed for the HealthPal loader.
+
+Verify either embedded checkpoint without running inference.
+
+```powershell
+python scripts/verify_release.py --bundle models/healthpal-main10-main15-v1.pt --release main10
+python scripts/verify_release.py --bundle models/healthpal-main10-main15-v1.pt --release main15-preview
+```
+
+The artifact is separate from the source checkout. Its checksum and component
+identities are in `models/dual-mode-bundle.json`. On 15 local CPU photo checks
+per profile, both bundled modes exactly reproduced their source checkpoint
+responses, excluding elapsed time. [Verification results](docs/dual-mode-verification.json)
+
+## Admin model switching
+
+The Admin Web uses the NestJS `GET` and `PUT /food-vision/admin/profile` routes.
+NestJS verifies the admin session and calls `/internal/v1/recognition-profile`
+with the shared `HEALTHPAL_AI_ADMIN_TOKEN`. Send `main10` or `main15-preview`
+as `release_profile` in the PUT body.
+
+Run the existing bundled-model command so both checkpoints are available.
+Switching affects this worker until restart. The old model continues serving
+until the replacement has been verified and warmed up. A failed load keeps
+the current model active.
+
 ## Frozen 95-class integration preview
 
 The owner selected the **protected full-data parent**, not the failed isolated
